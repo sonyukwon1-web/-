@@ -191,6 +191,7 @@
         footer .row { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
         footer b { color: #F2F4FB; font-weight: 600; }
         footer p + p { margin-top: 2px; }
+        footer .pv { display: inline-block; padding: 10px 0; margin: -10px 0; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
         .mbar { display: none; }
 
@@ -737,21 +738,18 @@
         .hp li::before { content: '✓'; position: absolute; left: 14px; top: 12px; width: 18px; height: 18px; border-radius: 50%; background: var(--cy); color: #fff; font-size: .7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
         .fm { display: grid; gap: 12px; margin-top: 4px; padding-top: 18px; border-top: 1px solid var(--line); }
         .fm label { display: grid; gap: 6px; }
-        .fm label > span, .tm > span { font-size: .92rem; font-weight: 700; color: var(--ink-2); }
+        .fm label > span { font-size: .92rem; font-weight: 700; color: var(--ink-2); }
         .fm input[name] { height: 50px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); color: var(--ink); font: inherit; font-size: 1.05rem; padding: 0 14px; outline: none; }
         .fm input[name]:focus { border-color: var(--cy); background: rgba(0,160,233,.06); }
         .fm input::placeholder { color: #5D6787; }
-        .tm { display: grid; gap: 6px; }
-        .tm > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-        .tm button { height: 42px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: transparent; font: inherit; font-size: .92rem; font-weight: 600; color: var(--ink-2); cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .tm button[aria-pressed="true"] { background: var(--cy); border-color: var(--cy); color: #fff; }
         .fm .ag { grid-template-columns: 22px 1fr; align-items: start; gap: 10px; cursor: pointer; }
         .fm .ag input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: #00A0E9; }
         .fm .ag span { font-size: .92rem; font-weight: 600; color: var(--ink-2); line-height: 1.45; }
         .fm .ag small { display: block; font-weight: 500; color: var(--muted); font-size: .82rem; }
+        .fm .ag a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
         .fm .sb { width: 100%; height: 56px; font-size: 1.08rem; margin-top: 4px; }
         .fm .sb:disabled { background: rgba(255,255,255,.12); border-color: transparent; color: var(--muted); cursor: default; }
-        .fm-n { min-height: 1.4em; text-align: center; font-size: .92rem; color: var(--accent); font-weight: 600; }
+        .fm-n { display: grid; align-content: center; line-height: 1.5; min-height: 1.5em; text-align: center; font-size: .92rem; color: var(--accent); font-weight: 600; }
         @media (max-width: 640px) {
             .stage.flow > .nav { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
             .nav-back { width: 100%; min-width: 0; font-size: .95rem; padding: 0 4px; gap: 6px; }
@@ -762,7 +760,6 @@
             .check.wz .q .qt { font-size: 1.2rem !important; }
             .check.wz .q { padding: 22px 16px !important; }
             .wz-res { padding: 18px 14px !important; }
-            .tm > div { grid-template-columns: repeat(2, 1fr); }
         }
         /* ===== 첫 카드 아이콘 · 추천(정기 관리) · 통합 서비스 연결 ===== */
         .pick-b { display: grid !important; grid-template-columns: 64px 1fr; grid-template-rows: auto auto; column-gap: 18px; row-gap: 4px; align-content: center; padding: 0 64px 0 26px !important; }
@@ -820,6 +817,7 @@
         .fm .ag input { width: 24px !important; height: 24px !important; margin: 0 !important; }
         .fm .sb { height: auto !important; min-height: 56px; }
         .fm-n { color: var(--muted) !important; font-weight: 600; }
+        @media (max-width: 640px) { .fm-n { min-height: 3em; } } /* 두 줄 안내가 떠도 높이가 그대로 */
         .fm-n.ok { color: var(--accent) !important; }
         .fm-alt { display: grid; gap: 8px; justify-items: center; margin-top: 2px; }
         .fm-alt > span { font-size: .9rem; color: var(--muted); }
@@ -1145,7 +1143,7 @@
                 <p><span class="nw">사업자등록번호 645-88-02930</span> · <span class="nw">전화 010-4835-8422</span> · <span class="nw">팩스 0504-340-8422</span> · <span class="nw">son@hryy.co.kr</span></p>
                 <p>이 페이지의 안내는 일반적인 내용이며, 구체적인 사건은 상담을 통해 판단해야 합니다.</p>
             </div>
-            <p>© 노무법인 유영</p>
+            <p><a href="privacy/" class="pv">개인정보 처리방침</a> · © 노무법인 유영</p>
         </div>
     </footer>
 
@@ -1247,7 +1245,11 @@
             });
 
             /* 한 문제씩 → 마지막에 '이렇게 도와드려요' + 상담 신청 */
-            var mobile = window.matchMedia('(pointer: coarse)').matches;
+            /* 신청 번호 - 끊겨서 다시 눌러도 한 건으로 남게 */
+            function newId() {
+                var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+                return Array.prototype.map.call(b, function (x, i) { return (i === 4 || i === 6 || i === 8 || i === 10 ? '-' : '') + ('0' + x.toString(16)).slice(-2); }).join('');
+            }
             document.querySelectorAll('.check').forEach(function (ck) {
                 var art = ck.closest('.answer');
                 var qs = Array.prototype.slice.call(ck.querySelectorAll('.q'));
@@ -1281,11 +1283,13 @@
                 });
                 var res = document.createElement('div'); res.className = 'wz-res';
                 var help = []; try { help = JSON.parse(art.getAttribute('data-help') || '[]'); } catch (e) {}
-                var boss = art.getAttribute('data-who') === 'boss';
+                var boss = art.getAttribute('data-who') === 'boss', key = art.id.slice(2);
+                var health = key === 'sanjae'; /* 건강 정보는 동의를 따로 받는다 (개인정보 보호법 제23조) */
                 res.innerHTML = '<p class="wz-rt">유영이 이렇게 도와드려요</p><ul class="hp"></ul>'
                     + '<form class="fm" novalidate><label><span>' + (boss ? '회사명 또는 성함' : '성함') + '</span><input name="nm" autocomplete="name" placeholder="' + (boss ? '예) 유영상사 / 홍길동' : '예) 홍길동') + '"></label>'
                     + '<label><span>연락처</span><input name="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>'
-                    + '<label class="ag"><input type="checkbox" name="ag"><span>상담을 위해 이름·연락처·고른 답을 받는 데 동의해요<small>상담에만 쓰고, 끝나면 지웁니다. 동의하지 않아도 되고, 그때는 카톡·전화로 상담하실 수 있어요.</small></span></label>'
+                    + '<label class="ag"><input type="checkbox" name="ag"><span>상담을 위해 이름·연락처·고른 상황과 답을 받는 데 동의해요<small>맡기지 않으시면 1년 뒤 지워요. 동의하지 않아도 카톡·전화로 상담하실 수 있어요. <a href="privacy/" target="_blank" rel="noopener">개인정보 처리방침</a></small></span></label>'
+                    + (health ? '<label class="ag"><input type="checkbox" name="hl"><span>다친 일과 치료에 관한 답(건강 정보)을 받는 데 따로 동의해요<small>산재 상담에만 쓰고, 지우는 때와 다른 상담 방법은 위와 같아요.</small></span></label>' : '')
                     + '<button type="submit" class="btn btn-ink sb" disabled>상담 신청하기</button><p class="fm-n" aria-live="polite"></p><div class="fm-alt"><span>바로 이야기하고 싶으면</span><div><a href="https://pf.kakao.com/_BaeGn/chat" target="_blank" rel="noopener"><span class="dot"></span>카톡 상담</a><a href="tel:010-4835-8422">전화 상담</a></div></div></form>';
                 var ul = res.querySelector('.hp');
                 help.forEach(function (h) { var li = document.createElement('li'); li.textContent = h; ul.appendChild(li); });
@@ -1294,19 +1298,17 @@
                     tx.innerHTML = '<span class="tx-k">노무·세무 통합 서비스<i>선택하신 서비스</i></span><b>세무도 함께 맡기면, 질문 한 번에 노무사·세무사가 같이 답해요</b><span class="tx-go">자세히 보기 →</span>';
                     ul.parentNode.insertBefore(tx, ul.nextSibling);
                 }
-                var fm = res.querySelector('.fm'), sb = fm.querySelector('.sb'), note = fm.querySelector('.fm-n'), tmv = '';
-                fm.querySelectorAll('.tm button').forEach(function (b) {
-                    b.addEventListener('click', function () { tmv = b.textContent; fm.querySelectorAll('.tm button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); });
-                });
+                var fm = res.querySelector('.fm'), sb = fm.querySelector('.sb'), note = fm.querySelector('.fm-n');
+                var rid = '', state = ''; /* '' 적는 중 · 'busy' 보내는 중 · 'done' 접수됨 */
                 function missing() {
                     if (!fm.nm.value.trim()) return boss ? '회사명이나 성함을 적어 주세요' : '성함을 적어 주세요';
                     var d = fm.ph.value.replace(/[^0-9]/g, '');
                     if (d.length < 9) return d.length ? '연락처를 끝까지 적어 주세요' : '연락처를 적어 주세요';
-                    if (!fm.ag.checked) return '동의에 체크하면 신청할 수 있어요';
+                    if (!fm.ag.checked || (health && !fm.hl.checked)) return '동의에 체크하면 신청할 수 있어요';
                     return '';
                 }
                 function valid() { return !missing(); }
-                function hint() { sb.disabled = !valid(); note.classList.remove('ok'); note.textContent = missing(); }
+                function hint() { if (state) return; sb.disabled = !valid(); note.classList.remove('ok'); note.textContent = missing(); }
                 fm.ph.addEventListener('input', function () {
                     var d = fm.ph.value.replace(/[^0-9]/g, '').slice(0, 11), f = d;
                     if (/^02/.test(d)) f = d.length > 9 ? d.replace(/^(02)(\d{4})(\d+)/, '$1-$2-$3') : d.replace(/^(02)(\d{3})(\d+)/, '$1-$2-$3');
@@ -1314,17 +1316,27 @@
                     else if (d.length > 3) f = d.replace(/^(\d{3})(\d+)/, '$1-$2');
                     fm.ph.value = f;
                 });
+                function lock(st, label, text) {
+                    state = st; sb.textContent = label; sb.disabled = !!st; note.textContent = text; note.classList.toggle('ok', st === 'done');
+                    fm.querySelectorAll('input').forEach(function (x) { x.disabled = !!st; });
+                }
                 fm.addEventListener('input', hint);
                 fm.addEventListener('change', hint);
                 fm.addEventListener('submit', function (e) {
-                    e.preventDefault(); if (!valid()) return;
-                    var lines = ['[홈페이지 상담 신청]', art.getAttribute('data-msg').replace('[홈페이지 상담] ', '')];
-                    qs.forEach(function (q, k) { if (ans[k]) lines.push('- ' + q.getAttribute('data-q') + ' ' + ans[k]); });
-                    lines.push('이름: ' + fm.nm.value.trim(), '연락처: ' + fm.ph.value.trim());
-                    if (tmv) lines.push('편한 시간: ' + tmv);
-                    var body = lines.join('\n');
-                    if (mobile) { location.href = 'sms:01048358422?&body=' + encodeURIComponent(body); note.textContent = '문자 창이 열리면 보내기만 눌러 주세요.'; note.classList.add('ok'); }
-                    else { location.href = 'mailto:son@hryy.co.kr?subject=' + encodeURIComponent('[홈페이지 상담 신청] ' + fm.nm.value.trim()) + '&body=' + encodeURIComponent(body); note.textContent = '메일 창이 열리면 보내기만 눌러 주세요.'; note.classList.add('ok'); }
+                    e.preventDefault(); if (state || !valid()) return;
+                    var mine = rid, answers = [];
+                    qs.forEach(function (q, k) { if (ans[k]) answers.push({ q: q.getAttribute('data-q'), a: ans[k] }); });
+                    lock('busy', '보내는 중이에요', '');
+                    var stop = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (stop) stop.abort(); }, 15000);
+                    fetch('https://nomudesk.com/api/inquiry/yuyoung', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: stop ? stop.signal : undefined,
+                        body: JSON.stringify({ id: rid, key: key, who: boss ? 'boss' : 'worker', topic: art.getAttribute('data-msg').split(' · ').slice(1).join(' · '), name: fm.nm.value.trim(), phone: fm.ph.value, answers: answers, agree: fm.ag.checked, agreeHealth: health ? fm.hl.checked : false })
+                    }).then(function (r) { return r.json(); }).then(function (j) { return j && j.ok === true; }, function () { return false; }).then(function (ok) {
+                        clearTimeout(timer);
+                        if (mine !== rid) return; /* 그새 다른 상황으로 옮겨 갔다 */
+                        if (ok) return lock('done', '신청했어요', '접수됐어요. 확인하고 적어 주신 번호로 연락드릴게요.');
+                        lock('', '상담 신청하기', '접수가 안 됐어요. 다시 누르거나 카톡·전화로 알려 주세요.');
+                    });
                 });
                 ck.appendChild(chips); ck.appendChild(steps); ck.appendChild(res);
                 function reach() { var r = 0; while (r < n && ans[r]) r++; return r; }
@@ -1347,8 +1359,7 @@
                 Array.prototype.forEach.call(chips.children, function (c, i) { c.addEventListener('click', function () { if (!c.disabled) go(i); }); });
                 ck._go = go; ck._cur = function () { return cur; }; ck._n = n;
                 ck._reset = function () {
-                    ans = []; tmv = ''; fm.reset(); sb.disabled = true; note.classList.remove('ok'); note.textContent = missing();
-                    fm.querySelectorAll('.tm button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+                    ans = []; rid = newId(); lock('', '상담 신청하기', ''); fm.reset(); hint();
                     qs.forEach(function (q) { q.querySelectorAll('.yn button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); });
                     outs.forEach(function (o) { o.removeAttribute('data-state'); }); nexts.forEach(function (x) { x.disabled = true; });
                     cur = 0; Array.prototype.forEach.call(steps.children, function (c, i) { c.classList.toggle('wz-on', i === 0); });
